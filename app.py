@@ -93,6 +93,7 @@ def translate():
         })
 
     except requests.exceptions.RequestException:
+        app.logger.exception("MyMemory API request failed")
         return jsonify({
             "error": "Unable to connect to translation service."
         }), 502
