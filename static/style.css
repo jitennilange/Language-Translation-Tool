@@ -1,0 +1,172 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.container {
+    width: 100%;
+    max-width: 950px;
+}
+
+header {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 45px;
+}
+
+header h1 {
+    font-size: 35px;
+    margin: 10px 0;
+}
+
+header p {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+.translator {
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+.language-bar {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+select {
+    flex: 1;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+.swap-button {
+    background: #eeeaff;
+    color: #6741a5;
+    font-size: 25px;
+    padding: 5px 15px;
+    border-radius: 8px;
+}
+
+.text-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.panel {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    min-height: 230px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+textarea {
+    width: 100%;
+    height: 165px;
+    border: none;
+    outline: none;
+    resize: vertical;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+.output-text {
+    min-height: 165px;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.panel-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #777;
+    font-size: 13px;
+}
+
+.panel-footer button {
+    background: #f1edff;
+    padding: 8px;
+    border-radius: 6px;
+    margin-left: 5px;
+}
+
+.translate-button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 22px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    border-radius: 9px;
+}
+
+.translate-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#status {
+    text-align: center;
+    margin-top: 15px;
+    color: #555;
+}
+
+footer {
+    text-align: center;
+    color: white;
+    margin-top: 25px;
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+@media (max-width: 650px) {
+    .text-panels {
+        grid-template-columns: 1fr;
+    }
+
+    .language-bar {
+        flex-wrap: wrap;
+    }
+
+    header h1 {
+        font-size: 27px;
+    }
+
+    .translator {
+        padding: 18px;
+    }
+}
