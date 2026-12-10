@@ -1,4 +1,6 @@
 
+from urllib import response
+
 import requests
 from flask import Flask, render_template, request, jsonify
 
@@ -69,11 +71,15 @@ def translate():
             params=params,
             timeout=20
         )
+        app.logger.info("MyMemory HTTP Status: %s", response.status_code)
+        app.logger.info("MyMemory Response: %s", response.text[:1000])
 
         response.raise_for_status()
 
         result = response.json()
 
+        app.logger.info("MyMemory API responseStatus: %s", result.get("responseStatus"))
+        
         if result.get("responseStatus") != 200:
             return jsonify({
                 "error": "Translation service returned an error."
