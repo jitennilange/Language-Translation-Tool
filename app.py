@@ -1,6 +1,5 @@
 
-from urllib import response
-
+import os
 import requests
 from flask import Flask, render_template, request, jsonify
 
@@ -44,8 +43,11 @@ def translate():
     source = data.get("source", "")
     target = data.get("target", "")
 
+    # Validate input
     if not text:
-        return jsonify({"error": "Please enter some text."}), 400
+        return jsonify({
+            "error": "Please enter some text."
+        }), 400
 
     if len(text.encode("utf-8")) > 500:
         return jsonify({
@@ -53,7 +55,9 @@ def translate():
         }), 400
 
     if source not in LANGUAGES or target not in LANGUAGES:
-        return jsonify({"error": "Invalid language selected."}), 400
+        return jsonify({
+            "error": "Invalid language selected."
+        }), 400
 
     if source == target:
         return jsonify({
@@ -61,25 +65,50 @@ def translate():
         }), 400
 
     try:
+        # MyMemory API parameters
         params = {
             "q": text,
             "langpair": f"{source}|{target}"
         }
 
+        # Optional email for higher daily quota
+        email = os.getenv("MYMEMORY_EMAIL")
+
+        if email:
+            params["de"] = email
+
+        # Send translation request
         response = requests.get(
             API_URL,
             params=params,
             timeout=20
         )
-        app.logger.info("MyMemory HTTP Status: %s", response.status_code)
-        app.logger.info("MyMemory Response: %s", response.text[:1000])
+
+        app.logger.info(
+            "MyMemory HTTP Status: %s",
+            response.status_code
+        )
+
+        app.logger.info(
+            "MyMemory Response: %s",
+            response.text[:1000]
+        )
+
+        # Handle rate limit
+        if response.status_code == 429:
+            return jsonify({
+                "error": "Translation limit reached. Please try again later."
+            }), 429
 
         response.raise_for_status()
 
         result = response.json()
 
-        app.logger.info("MyMemory API responseStatus: %s", result.get("responseStatus"))
-        
+        app.logger.info(
+            "MyMemory API responseStatus: %s",
+            result.get("responseStatus")
+        )
+
         if result.get("responseStatus") != 200:
             return jsonify({
                 "error": "Translation service returned an error."
@@ -98,13 +127,23 @@ def translate():
             "translated_text": translated_text
         })
 
+    except requests.exceptions.Timeout:
+        app.logger.exception("MyMemory API timeout")
+
+        return jsonify({
+            "error": "Translation service timed out. Please try again."
+        }), 504
+
     except requests.exceptions.RequestException:
         app.logger.exception("MyMemory API request failed")
+
         return jsonify({
             "error": "Unable to connect to translation service."
         }), 502
 
     except ValueError:
+        app.logger.exception("Invalid API response")
+
         return jsonify({
             "error": "Invalid response from translation service."
         }), 502
@@ -112,6 +151,3 @@ def translate():
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-
-
