@@ -43,7 +43,6 @@ def translate():
     source = data.get("source", "")
     target = data.get("target", "")
 
-    # Validate input
     if not text:
         return jsonify({
             "error": "Please enter some text."
@@ -65,19 +64,23 @@ def translate():
         }), 400
 
     try:
-        # MyMemory API parameters
         params = {
             "q": text,
             "langpair": f"{source}|{target}"
         }
 
-        # Optional email for higher daily quota
+        # MyMemory email configuration
         email = os.getenv("MYMEMORY_EMAIL")
+
+        # Check whether email is configured
+        app.logger.info(
+            "MyMemory email configured: %s",
+            bool(email)
+        )
 
         if email:
             params["de"] = email
 
-        # Send translation request
         response = requests.get(
             API_URL,
             params=params,
@@ -94,7 +97,6 @@ def translate():
             response.text[:1000]
         )
 
-        # Handle rate limit
         if response.status_code == 429:
             return jsonify({
                 "error": "Translation limit reached. Please try again later."
