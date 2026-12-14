@@ -10,13 +10,34 @@ const status = document.getElementById("status");
 
 const charCount = document.getElementById("charCount");
 
+// Language locale mapping
+const languageLocales = {
+    en: "en-US",
+    mr: "mr-IN",
+    hi: "hi-IN",
+    es: "es-ES",
+    fr: "fr-FR",
+    de: "de-DE",
+    it: "it-IT",
+    ja: "ja-JP",
+    ko: "ko-KR",
+    zh: "zh-CN",
+    ar: "ar-SA",
+    ru: "ru-RU",
+    pt: "pt-PT",
+    bn: "bn-IN",
+    gu: "gu-IN",
+    ta: "ta-IN",
+    te: "te-IN",
+    ur: "ur-PK"
+};
+
 inputText.addEventListener("input", () => {
     charCount.textContent = `${inputText.value.length} / 5000`;
 });
 
 // Translate text
 translateButton.addEventListener("click", async () => {
-
     const text = inputText.value.trim();
 
     if (!text) {
@@ -62,7 +83,6 @@ translateButton.addEventListener("click", async () => {
 
 // Swap languages
 document.getElementById("swapButton").addEventListener("click", () => {
-
     if (sourceLanguage.value === "auto") {
         status.textContent = "Select a source language before swapping.";
         return;
@@ -74,11 +94,14 @@ document.getElementById("swapButton").addEventListener("click", () => {
     targetLanguage.value = oldSource;
 
     const oldInput = inputText.value;
-    inputText.value = outputText.textContent === "Translation will appear here..."
-        ? ""
-        : outputText.textContent;
 
-    outputText.textContent = oldInput || "Translation will appear here...";
+    inputText.value =
+        outputText.textContent === "Translation will appear here..."
+            ? ""
+            : outputText.textContent;
+
+    outputText.textContent =
+        oldInput || "Translation will appear here...";
 
     charCount.textContent = `${inputText.value.length} / 5000`;
 });
@@ -100,25 +123,62 @@ document.getElementById("copyButton").addEventListener("click", async () => {
     }
 });
 
-// Text to speech
-function speak(text) {
-    if (!text.trim()) {
+// Text to Speech
+function speak(text, languageCode) {
+    if (!text || !text.trim()) {
         status.textContent = "No text available to read.";
+        return;
+    }
+
+    if (!("speechSynthesis" in window)) {
+        status.textContent = "Text-to-speech is not supported in this browser.";
         return;
     }
 
     speechSynthesis.cancel();
 
     const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "en-US";
+
+    const locale = languageLocales[languageCode] || "en-US";
+    speech.lang = locale;
+
+    // Find voice matching selected language
+    const voices = speechSynthesis.getVoices();
+
+    const matchingVoice = voices.find(
+        voice => voice.lang.toLowerCase() === locale.toLowerCase()
+    ) || voices.find(
+        voice => voice.lang.toLowerCase().startsWith(languageCode.toLowerCase())
+    );
+
+    if (matchingVoice) {
+        speech.voice = matchingVoice;
+        status.textContent = `Speaking in ${matchingVoice.name}...`;
+    } else {
+        status.textContent =
+            `No installed ${languageCode.toUpperCase()} voice found. Browser may use its default voice.`;
+    }
+
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    speech.onend = () => {
+        status.textContent = "Speech completed!";
+    };
+
+    speech.onerror = () => {
+        status.textContent = "Unable to play this language's voice.";
+    };
 
     speechSynthesis.speak(speech);
 }
 
+// English / Source language speaker
 document.getElementById("speakInput").addEventListener("click", () => {
-    speak(inputText.value);
+    speak(inputText.value, sourceLanguage.value);
 });
 
+// Hindi / Marathi / Target language speaker
 document.getElementById("speakOutput").addEventListener("click", () => {
-    speak(outputText.textContent);
+    speak(outputText.textContent, targetLanguage.value);
 });
